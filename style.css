@@ -170,9 +170,13 @@ header {
 .hero {
   padding: 68px 0 42px;
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   gap: 32px;
   align-items: center;
+}
+
+.hero > * {
+  min-width: 0;
 }
 
 .eyebrow {
@@ -280,19 +284,22 @@ h1 {
 
 /* Interactive Terminal */
 .terminal {
+  min-width: 0;
+  max-width: 100%;
   background: rgba(10, 14, 22, 0.92);
   border: 1px solid var(--border);
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
   font-family: var(--mono);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
 }
 
 .term-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   padding: 10px 14px;
   background: rgba(15, 21, 33, 0.95);
   border-bottom: 1px solid var(--border);
@@ -301,6 +308,7 @@ h1 {
 .term-dots {
   display: flex;
   gap: 7px;
+  flex-shrink: 0;
 }
 
 .dot {
@@ -315,29 +323,119 @@ h1 {
 .term-title {
   color: var(--dim);
   font-size: 0.74rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.term-tty {
+  flex-shrink: 0;
 }
 
 .term-body {
   padding: 16px;
-  height: 318px;
+  height: 328px;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   scrollbar-width: thin;
   scrollbar-color: #1e293b transparent;
 }
 
 .term-line {
-  white-space: pre-wrap;
-  word-break: break-word;
   line-height: 1.55;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.term-cmd-echo {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .term-line a {
   color: var(--cyan);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* Structured terminal layouts (prevent ASCII/column breakage) */
+.nf-grid {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.nf-art {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  white-space: pre;
+  flex-shrink: 0;
+  color: var(--cyan);
+  user-select: none;
+}
+
+.nf-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nf-head {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.nf-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0 5px;
+}
+
+.nf-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  column-gap: 8px;
+}
+
+.nf-key {
+  color: var(--violet);
+}
+
+.term-table {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.term-row {
+  display: grid;
+  grid-template-columns: minmax(112px, auto) minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: baseline;
+}
+
+.term-row-key {
+  white-space: nowrap;
+}
+
+.term-row-val {
+  min-width: 0;
+  color: var(--muted);
+}
+
+.term-ls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
 }
 
 .c-cyan { color: var(--cyan); }
@@ -354,22 +452,26 @@ h1 {
   padding: 10px 16px;
   border-top: 1px solid var(--border);
   background: rgba(8, 11, 18, 0.85);
+  min-width: 0;
 }
 
 .prompt {
   color: var(--emerald);
   user-select: none;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 #termInput {
   flex: 1;
+  min-width: 0;
+  width: 100%;
   background: transparent;
   border: none;
   outline: none;
   color: var(--text);
   font-family: var(--mono);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   caret-color: var(--cyan);
 }
 
@@ -868,5 +970,43 @@ footer code {
   .note-row {
     flex-direction: column;
     gap: 4px;
+  }
+}
+
+@media (max-width: 540px) {
+  .container,
+  .container-narrow {
+    padding: 0 16px;
+  }
+  .terminal {
+    font-size: 0.75rem;
+  }
+  .term-body {
+    padding: 13px;
+    height: 300px;
+  }
+  .term-input-row {
+    padding: 9px 13px;
+  }
+  .quick-cmds {
+    padding: 6px 13px 11px;
+  }
+  .term-tty {
+    display: none;
+  }
+  .nf-grid {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .term-row {
+    grid-template-columns: 1fr;
+    gap: 1px;
+    padding-bottom: 4px;
+  }
+  .term-row-val {
+    padding-left: 12px;
+  }
+  #termInput {
+    font-size: 0.76rem;
   }
 }
