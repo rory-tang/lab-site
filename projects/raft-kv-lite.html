@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a10" />
+  <title>raft-kv-lite — dev::lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-title-prefix="raft-kv-lite">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <span class="brand-icon">&gt;_</span>
+        <span><span data-site="brand-name">dev</span><span class="sep">::</span><span class="accent" data-site="brand-tag">lab</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#experiments" class="active">./projects</a>
+        <a href="/notes/">./notes</a>
+        <a href="/tools.html">./tools</a>
+        <a href="/#stack">./stack</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <div class="page-head">
+      <div class="breadcrumb"><a href="/">~</a> / <a href="/#experiments">projects</a> / raft-kv-lite</div>
+      <h1 class="page-title">raft-kv-lite</h1>
+      <div class="meta-line">
+        <span class="badge">RUST</span>
+        <span>v0.4.2</span>
+        <span>·</span>
+        <span>consensus · storage · tokio</span>
+      </div>
+    </div>
+
+    <article class="prose">
+      <h2>Overview</h2>
+      <p>
+        <code>raft-kv-lite</code> is an experimental, single-binary Raft key-value engine written in Rust
+        to test log compaction, snapshot transfer, and deterministic network partition scenarios without
+        external consensus dependencies.
+      </p>
+
+      <h2>Architecture Notes</h2>
+      <ul>
+        <li>Append-only segmented WAL with CRC32 frame verification and periodic fsync batching.</li>
+        <li>State machine backed by an in-memory BTreeMap checkpointed to zstd-compressed snapshots.</li>
+        <li>Transport abstraction allowing either TCP/Tokio sockets or an in-process fault-injecting simulator.</li>
+        <li>Linearizable reads via leader <code>ReadIndex</code> heartbeat quorum checks.</li>
+      </ul>
+
+      <h2>Local 3-Node Cluster Example</h2>
+      <pre><code># Start 3 local peers
+raft-kv-lite --id 1 --listen 127.0.0.1:7001 --peers 1=127.0.0.1:7001,2=127.0.0.1:7002,3=127.0.0.1:7003 --data ./data/n1
+raft-kv-lite --id 2 --listen 127.0.0.1:7002 --peers 1=127.0.0.1:7001,2=127.0.0.1:7002,3=127.0.0.1:7003 --data ./data/n2
+raft-kv-lite --id 3 --listen 127.0.0.1:7003 --peers 1=127.0.0.1:7001,2=127.0.0.1:7002,3=127.0.0.1:7003 --data ./data/n3
+
+# Write and read through leader
+raft-kv-cli --addr 127.0.0.1:7001 put service/config/v1 '{"timeout_ms":1500}'
+raft-kv-cli --addr 127.0.0.1:7001 get service/config/v1</code></pre>
+
+      <h2>Fault Injection Tests</h2>
+      <pre><code>cargo test --release --test partition_sim -- --nocapture</code></pre>
+      <p>
+        The simulator seeds PRNG schedules to inject asymmetric message drops, leader crashes mid-snapshot,
+        and clock drift while verifying linearizability across completed client histories.
+      </p>
+    </article>
+
+    <div class="back-nav">
+      <a href="/#experiments">&larr; back to projects</a>
+      <a href="/projects/nettrace-xdp.html">next: nettrace-xdp &rarr;</a>
+    </div>
+  </main>
+
+  <footer class="container">
+    <div>&copy; <span data-site="year">2026</span> <code data-site="footer-owner">example.com</code> · <span data-site="footer-note">Personal Engineering Lab</span></div>
+    <div><a href="/notes/">./notes</a> · <a href="/tools.html">./tools</a></div>
+  </footer>
+  <script src="/site.config.js"></script>
+  <script src="/site.js"></script>
+</body>
+</html>

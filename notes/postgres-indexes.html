@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a10" />
+  <title>Notes on PostgreSQL partial and covering indexes — dev::lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-title-prefix="Notes on PostgreSQL partial and covering indexes">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <span class="brand-icon">&gt;_</span>
+        <span><span data-site="brand-name">dev</span><span class="sep">::</span><span class="accent" data-site="brand-tag">lab</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#experiments">./projects</a>
+        <a href="/notes/" class="active">./notes</a>
+        <a href="/tools.html">./tools</a>
+        <a href="/#stack">./stack</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <div class="page-head">
+      <div class="breadcrumb"><a href="/">~</a> / <a href="/notes/">notes</a> / postgres-indexes</div>
+      <h1 class="page-title">Notes on PostgreSQL partial and covering indexes</h1>
+      <div class="meta-line">
+        <span class="badge">POSTGRESQL</span>
+        <span>2026-11-18</span>
+      </div>
+    </div>
+
+    <article class="prose">
+      <p>
+        For append-heavy tables (such as job queues or audit logs) where most queries only touch
+        a small active subset of rows, full B-tree indexes often waste both disk space and write I/O.
+      </p>
+
+      <h2>Partial index for active rows</h2>
+      <p>
+        Indexing only pending tasks keeps the index tiny and stays hot in shared buffers:
+      </p>
+      <pre><code>CREATE INDEX CONCURRENTLY idx_jobs_pending_run_at
+  ON background_jobs (run_at)
+  WHERE status = 'pending';</code></pre>
+      <p>
+        The planner will only pick this index when the query predicate implies <code>status = 'pending'</code>,
+        so keep the <code>WHERE</code> clause aligned with the index definition.
+      </p>
+
+      <h2>Covering index with INCLUDE</h2>
+      <p>
+        When a hot query fetches one or two extra columns that are not part of the search key,
+        adding them via <code>INCLUDE</code> allows an Index-Only Scan without widening the B-tree key order:
+      </p>
+      <pre><code>CREATE INDEX CONCURRENTLY idx_orders_user_created
+  ON orders (user_id, created_at DESC)
+  INCLUDE (total_cents, state);</code></pre>
+
+      <h2>Verify with EXPLAIN</h2>
+      <p>
+        Always check buffer hits and heap fetches rather than relying on estimated cost alone:
+      </p>
+      <pre><code>EXPLAIN (ANALYZE, BUFFERS)
+SELECT total_cents, state
+FROM orders
+WHERE user_id = 42
+ORDER BY created_at DESC
+LIMIT 20;</code></pre>
+      <p>
+        If <code>Heap Fetches</code> stays high on an Index-Only Scan, check whether autovacuum is
+        keeping the visibility map up to date for that table.
+      </p>
+    </article>
+
+    <div class="back-nav">
+      <a href="/notes/">&larr; back to notes</a>
+      <a href="/notes/systemd-timers.html">next: systemd timers &rarr;</a>
+    </div>
+  </main>
+
+  <footer class="container">
+    <div>&copy; <span data-site="year">2026</span> <code data-site="footer-owner">example.com</code> · <span data-site="footer-note">Personal Engineering Lab</span></div>
+    <div><a href="/notes/">./notes</a> · <a href="/tools.html">./tools</a></div>
+  </footer>
+  <script src="/site.config.js"></script>
+  <script src="/site.js"></script>
+</body>
+</html>

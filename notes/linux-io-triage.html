@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a10" />
+  <title>Quick Linux disk I/O triage commands — dev::lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-title-prefix="Quick Linux disk I/O triage commands">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <span class="brand-icon">&gt;_</span>
+        <span><span data-site="brand-name">dev</span><span class="sep">::</span><span class="accent" data-site="brand-tag">lab</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#experiments">./projects</a>
+        <a href="/notes/" class="active">./notes</a>
+        <a href="/tools.html">./tools</a>
+        <a href="/#stack">./stack</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <div class="page-head">
+      <div class="breadcrumb"><a href="/">~</a> / <a href="/notes/">notes</a> / linux-io-triage</div>
+      <h1 class="page-title">Quick Linux disk I/O triage commands</h1>
+      <div class="meta-line">
+        <span class="badge green">LINUX</span>
+        <span>2026-07-09</span>
+      </div>
+    </div>
+
+    <article class="prose">
+      <p>
+        A short sequence I run when load average climbs but user CPU stays low (high <code>wa</code> in <code>top</code>).
+      </p>
+
+      <h2>1. Check device saturation and latency</h2>
+      <pre><code>iostat -xz 1 5</code></pre>
+      <p>
+        Watch <code>r_await</code>, <code>w_await</code>, and <code>aqu-sz</code>. On NVMe drives,
+        <code>%util</code> can look busy even when the queue still has plenty of parallelism, so
+        latency and queue depth are usually more informative.
+      </p>
+
+      <h2>2. Find which process is driving reads/writes</h2>
+      <pre><code># Per-process disk I/O every 2 seconds
+pidstat -d 2
+
+# Or interactive view (requires root)
+sudo iotop -oPa</code></pre>
+
+      <h2>3. Inspect open files and mount options</h2>
+      <pre><code>lsblk -f
+findmnt -t ext4,xfs
+lsof +L1   # deleted files still held open on disk</code></pre>
+    </article>
+
+    <div class="back-nav">
+      <a href="/notes/go-http-timeouts.html">&larr; prev: Go net/http timeouts</a>
+      <a href="/notes/">all notes &rarr;</a>
+    </div>
+  </main>
+
+  <footer class="container">
+    <div>&copy; <span data-site="year">2026</span> <code data-site="footer-owner">example.com</code> · <span data-site="footer-note">Personal Engineering Lab</span></div>
+    <div><a href="/notes/">./notes</a> · <a href="/tools.html">./tools</a></div>
+  </footer>
+  <script src="/site.config.js"></script>
+  <script src="/site.js"></script>
+</body>
+</html>

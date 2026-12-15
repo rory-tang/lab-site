@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a10" />
+  <title>Field Notes — dev::lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-title-prefix="Field Notes">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <span class="brand-icon">&gt;_</span>
+        <span><span data-site="brand-name">dev</span><span class="sep">::</span><span class="accent" data-site="brand-tag">lab</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#experiments">./projects</a>
+        <a href="/notes/" class="active">./notes</a>
+        <a href="/tools.html">./tools</a>
+        <a href="/#stack">./stack</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <div class="page-head">
+      <div class="breadcrumb"><a href="/">~</a> / notes</div>
+      <h1 class="page-title">Field Notes</h1>
+      <div class="meta-line">Short technical write-ups and troubleshooting commands.</div>
+    </div>
+
+    <div class="card card-static" style="padding: 6px 0;">
+      <a class="note-row" href="/notes/postgres-indexes.html">
+        <span class="note-title">Notes on PostgreSQL partial and covering indexes</span>
+        <span class="note-meta">2026-11-18 · postgresql</span>
+      </a>
+      <a class="note-row" href="/notes/systemd-timers.html">
+        <span class="note-title">Replacing cron jobs with systemd timers</span>
+        <span class="note-meta">2026-10-04 · linux</span>
+      </a>
+      <a class="note-row" href="/notes/go-http-timeouts.html">
+        <span class="note-title">A quick checklist for Go net/http timeouts</span>
+        <span class="note-meta">2026-08-22 · golang</span>
+      </a>
+      <a class="note-row" href="/notes/linux-io-triage.html">
+        <span class="note-title">Quick Linux disk I/O triage commands</span>
+        <span class="note-meta">2026-07-09 · linux</span>
+      </a>
+    </div>
+
+    <div class="back-nav">
+      <a href="/">&larr; cd ~</a>
+    </div>
+  </main>
+
+  <footer class="container">
+    <div>&copy; <span data-site="year">2026</span> <code data-site="footer-owner">example.com</code> · <span data-site="footer-note">Personal Engineering Lab</span></div>
+    <div><a href="/notes/">./notes</a> · <a href="/tools.html">./tools</a></div>
+  </footer>
+  <script src="/site.config.js"></script>
+  <script src="/site.js"></script>
+</body>
+</html>

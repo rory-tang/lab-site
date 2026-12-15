@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a10" />
+  <title>Replacing cron jobs with systemd timers — dev::lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-title-prefix="Replacing cron jobs with systemd timers">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <span class="brand-icon">&gt;_</span>
+        <span><span data-site="brand-name">dev</span><span class="sep">::</span><span class="accent" data-site="brand-tag">lab</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#experiments">./projects</a>
+        <a href="/notes/" class="active">./notes</a>
+        <a href="/tools.html">./tools</a>
+        <a href="/#stack">./stack</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <div class="page-head">
+      <div class="breadcrumb"><a href="/">~</a> / <a href="/notes/">notes</a> / systemd-timers</div>
+      <h1 class="page-title">Replacing cron jobs with systemd timers</h1>
+      <div class="meta-line">
+        <span class="badge green">LINUX</span>
+        <span>2026-10-04</span>
+      </div>
+    </div>
+
+    <article class="prose">
+      <p>
+        Using a pair of <code>.service</code> and <code>.timer</code> units gives structured logs in
+        <code>journalctl</code>, built-in overlap protection, and easy manual test runs via
+        <code>systemctl start</code>.
+      </p>
+
+      <h2>1. Oneshot service unit</h2>
+      <pre><code># /etc/systemd/system/db-backup.service
+[Unit]
+Description=Nightly PostgreSQL backup
+
+[Service]
+Type=oneshot
+User=postgres
+ExecStart=/usr/local/bin/pg-backup.sh
+Nice=10
+IOSchedulingClass=idle</code></pre>
+
+      <h2>2. Matching timer unit</h2>
+      <pre><code># /etc/systemd/system/db-backup.timer
+[Unit]
+Description=Run nightly PostgreSQL backup
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target</code></pre>
+
+      <h2>3. Enable and inspect</h2>
+      <pre><code># Validate calendar expression first
+systemd-analyze calendar "*-*-* 03:15:00"
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now db-backup.timer
+systemctl list-timers --all | grep db-backup
+journalctl -u db-backup.service -n 50 --no-pager</code></pre>
+    </article>
+
+    <div class="back-nav">
+      <a href="/notes/postgres-indexes.html">&larr; prev: postgres indexes</a>
+      <a href="/notes/go-http-timeouts.html">next: Go net/http timeouts &rarr;</a>
+    </div>
+  </main>
+
+  <footer class="container">
+    <div>&copy; <span data-site="year">2026</span> <code data-site="footer-owner">example.com</code> · <span data-site="footer-note">Personal Engineering Lab</span></div>
+    <div><a href="/notes/">./notes</a> · <a href="/tools.html">./tools</a></div>
+  </footer>
+  <script src="/site.config.js"></script>
+  <script src="/site.js"></script>
+</body>
+</html>

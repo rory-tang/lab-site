@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a10" />
+  <title>cronmesh — dev::lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-title-prefix="cronmesh">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <span class="brand-icon">&gt;_</span>
+        <span><span data-site="brand-name">dev</span><span class="sep">::</span><span class="accent" data-site="brand-tag">lab</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#experiments" class="active">./projects</a>
+        <a href="/notes/">./notes</a>
+        <a href="/tools.html">./tools</a>
+        <a href="/#stack">./stack</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <div class="page-head">
+      <div class="breadcrumb"><a href="/">~</a> / <a href="/#experiments">projects</a> / cronmesh</div>
+      <h1 class="page-title">cronmesh</h1>
+      <div class="meta-line">
+        <span class="badge violet">GO</span>
+        <span>v1.2.0</span>
+        <span>·</span>
+        <span>golang · scheduler · grpc</span>
+      </div>
+    </div>
+
+    <article class="prose">
+      <h2>Overview</h2>
+      <p>
+        <code>cronmesh</code> is a small distributed cron coordinator written in Go for teams that outgrow
+        single-host crontabs but do not want to operate a full workflow orchestrator.
+      </p>
+
+      <h2>Key Features</h2>
+      <ul>
+        <li>Lease-based leader election backed by PostgreSQL advisory locks or etcd leases.</li>
+        <li>Idempotency keys per scheduled window so failover never triggers duplicate execution.</li>
+        <li>Exponential backoff with jitter, dead-letter inspection, and Prometheus <code>/metrics</code> export.</li>
+      </ul>
+
+      <h2>Job Spec Example</h2>
+      <pre><code>jobs:
+  - name: sync-billing-ledger
+    schedule: "*/15 * * * *"
+    timeout: 90s
+    retries: 3
+    command: ["/usr/local/bin/ledger-sync", "--window", "15m"]
+    env:
+      LOG_FORMAT: json</code></pre>
+
+      <h2>Running a Worker</h2>
+      <pre><code>cronmesh-agent \
+  --config /etc/cronmesh/jobs.yaml \
+  --dsn "postgres://cronmesh@127.0.0.1:5432/cronmesh?sslmode=disable" \
+  --metrics :9120</code></pre>
+    </article>
+
+    <div class="back-nav">
+      <a href="/projects/nettrace-xdp.html">&larr; prev: nettrace-xdp</a>
+      <a href="/#experiments">back to projects &rarr;</a>
+    </div>
+  </main>
+
+  <footer class="container">
+    <div>&copy; <span data-site="year">2026</span> <code data-site="footer-owner">example.com</code> · <span data-site="footer-note">Personal Engineering Lab</span></div>
+    <div><a href="/notes/">./notes</a> · <a href="/tools.html">./tools</a></div>
+  </footer>
+  <script src="/site.config.js"></script>
+  <script src="/site.js"></script>
+</body>
+</html>

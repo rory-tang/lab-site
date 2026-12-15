@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a10" />
+  <title>Tools — dev::lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-title-prefix="Tools">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <span class="brand-icon">&gt;_</span>
+        <span><span data-site="brand-name">dev</span><span class="sep">::</span><span class="accent" data-site="brand-tag">lab</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#experiments">./projects</a>
+        <a href="/notes/">./notes</a>
+        <a href="/tools.html" class="active">./tools</a>
+        <a href="/#stack">./stack</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <div class="page-head">
+      <div class="breadcrumb"><a href="/">~</a> / tools</div>
+      <h1 class="page-title">Browser Dev Utilities</h1>
+      <div class="meta-line">Client-side helpers — everything runs locally in your browser.</div>
+    </div>
+
+    <section class="tool-card" id="timestamp">
+      <h2><span class="hash">#</span> Unix Timestamp Converter</h2>
+      <input class="tool-input" id="tsInput" type="text" placeholder="Unix seconds, ms, or ISO date (e.g. 1765814400)" aria-label="Timestamp input" />
+      <div class="tool-actions">
+        <button class="btn btn-primary" type="button" id="tsConvert">Convert</button>
+        <button class="btn btn-ghost" type="button" id="tsNow">Now</button>
+      </div>
+      <div class="tool-out" id="tsOut"></div>
+    </section>
+
+    <section class="tool-card" id="json">
+      <h2><span class="hash">#</span> JSON Formatter</h2>
+      <textarea class="tool-textarea" id="jsonInput" placeholder='{"service":"worker","retries":3,"enabled":true}' aria-label="JSON input"></textarea>
+      <div class="tool-actions">
+        <button class="btn btn-primary" type="button" id="jsonPretty">Pretty (2 spaces)</button>
+        <button class="btn btn-ghost" type="button" id="jsonMinify">Minify</button>
+        <button class="btn btn-ghost" type="button" id="jsonClear">Clear</button>
+      </div>
+      <div class="tool-out" id="jsonOut"></div>
+    </section>
+
+    <section class="tool-card" id="encoding">
+      <h2><span class="hash">#</span> Base64 &amp; URL Codec</h2>
+      <textarea class="tool-textarea" id="encInput" placeholder="Text to encode or decode..." aria-label="Codec input"></textarea>
+      <div class="tool-actions">
+        <button class="btn btn-primary" type="button" id="b64Enc">Base64 Encode</button>
+        <button class="btn btn-ghost" type="button" id="b64Dec">Base64 Decode</button>
+        <button class="btn btn-ghost" type="button" id="urlEnc">URL Encode</button>
+        <button class="btn btn-ghost" type="button" id="urlDec">URL Decode</button>
+      </div>
+      <div class="tool-out" id="encOut"></div>
+    </section>
+
+    <div class="back-nav">
+      <a href="/">&larr; cd ~</a>
+    </div>
+  </main>
+
+  <footer class="container">
+    <div>&copy; <span data-site="year">2026</span> <code data-site="footer-owner">example.com</code> · <span data-site="footer-note">Personal Engineering Lab</span></div>
+    <div><a href="/notes/">./notes</a> · <a href="/tools.html">./tools</a></div>
+  </footer>
+
+  <script src="/site.config.js"></script>
+  <script src="/site.js"></script>
+  <script>
+    (function () {
+      const tsInput = document.getElementById("tsInput");
+      const tsOut = document.getElementById("tsOut");
+
+      function renderDate(d) {
+        if (isNaN(d.getTime())) {
+          tsOut.className = "tool-out err";
+          tsOut.textContent = "Invalid timestamp or date string.";
+          return;
+        }
+        const sec = Math.floor(d.getTime() / 1000);
+        tsOut.className = "tool-out ok";
+        tsOut.textContent =
+          "sec: " + sec +
+          "  |  ms: " + d.getTime() +
+          "  |  utc: " + d.toISOString() +
+          "  |  local: " + d.toLocaleString();
+      }
+
+      function convertTs() {
+        const raw = tsInput.value.trim();
+        if (!raw) {
+          renderDate(new Date());
+          return;
+        }
+        if (/^-?\d+$/.test(raw)) {
+          const n = Number(raw);
+          const ms = Math.abs(n) < 1e12 ? n * 1000 : n;
+          renderDate(new Date(ms));
+        } else {
+          renderDate(new Date(raw));
+        }
+      }
+
+      document.getElementById("tsConvert").addEventListener("click", convertTs);
+      document.getElementById("tsNow").addEventListener("click", function () {
+        const now = Math.floor(Date.now() / 1000);
+        tsInput.value = String(now);
+        renderDate(new Date(now * 1000));
+      });
+      tsInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") convertTs();
+      });
+
+      const jsonInput = document.getElementById("jsonInput");
+      const jsonOut = document.getElementById("jsonOut");
+
+      function formatJson(space) {
+        try {
+          const parsed = JSON.parse(jsonInput.value);
+          jsonInput.value = JSON.stringify(parsed, null, space);
+          jsonOut.className = "tool-out ok";
+          jsonOut.textContent = "Valid JSON (" + jsonInput.value.length + " chars).";
+        } catch (err) {
+          jsonOut.className = "tool-out err";
+          jsonOut.textContent = "Parse error: " + err.message;
+        }
+      }
+
+      document.getElementById("jsonPretty").addEventListener("click", function () { formatJson(2); });
+      document.getElementById("jsonMinify").addEventListener("click", function () { formatJson(0); });
+      document.getElementById("jsonClear").addEventListener("click", function () {
+        jsonInput.value = "";
+        jsonOut.textContent = "";
+      });
+
+      const encInput = document.getElementById("encInput");
+      const encOut = document.getElementById("encOut");
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        const bin = atob(b64.trim());
+        const bytes = Uint8Array.from(bin, function (c) { return c.charCodeAt(0); });
+        return new TextDecoder().decode(bytes);
+      }
+
+      function runCodec(fn, label) {
+        try {
+          encInput.value = fn(encInput.value);
+          encOut.className = "tool-out ok";
+          encOut.textContent = label + " completed.";
+        } catch (err) {
+          encOut.className = "tool-out err";
+          encOut.textContent = label + " failed: " + err.message;
+        }
+      }
+
+      document.getElementById("b64Enc").addEventListener("click", function () { runCodec(utf8ToBase64, "Base64 encode"); });
+      document.getElementById("b64Dec").addEventListener("click", function () { runCodec(base64ToUtf8, "Base64 decode"); });
+      document.getElementById("urlEnc").addEventListener("click", function () { runCodec(encodeURIComponent, "URL encode"); });
+      document.getElementById("urlDec").addEventListener("click", function () { runCodec(decodeURIComponent, "URL decode"); });
+
+      const initNow = Math.floor(Date.now() / 1000);
+      tsInput.value = String(initNow);
+      renderDate(new Date(initNow * 1000));
+    })();
+  </script>
+</body>
+</html>

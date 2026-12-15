@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a10" />
+  <title>A quick checklist for Go net/http timeouts — dev::lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-title-prefix="A quick checklist for Go net/http timeouts">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <span class="brand-icon">&gt;_</span>
+        <span><span data-site="brand-name">dev</span><span class="sep">::</span><span class="accent" data-site="brand-tag">lab</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#experiments">./projects</a>
+        <a href="/notes/" class="active">./notes</a>
+        <a href="/tools.html">./tools</a>
+        <a href="/#stack">./stack</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <div class="page-head">
+      <div class="breadcrumb"><a href="/">~</a> / <a href="/notes/">notes</a> / go-http-timeouts</div>
+      <h1 class="page-title">A quick checklist for Go net/http timeouts</h1>
+      <div class="meta-line">
+        <span class="badge violet">GOLANG</span>
+        <span>2026-08-22</span>
+      </div>
+    </div>
+
+    <article class="prose">
+      <p>
+        Both <code>http.ListenAndServe</code> and <code>http.DefaultClient</code> ship without
+        overall timeouts. In production services, always construct explicit server and client structs.
+      </p>
+
+      <h2>Server side</h2>
+      <pre><code>srv := &amp;http.Server{
+    Addr:              ":8080",
+    Handler:           mux,
+    ReadHeaderTimeout: 5 * time.Second,
+    ReadTimeout:       15 * time.Second,
+    WriteTimeout:      30 * time.Second,
+    IdleTimeout:       60 * time.Second,
+}</code></pre>
+      <p>
+        If a handler streams responses (SSE or large downloads), leave <code>WriteTimeout</code>
+        unset and enforce per-request deadlines via <code>http.ResponseController</code> or context.
+      </p>
+
+      <h2>Client side</h2>
+      <pre><code>tr := http.DefaultTransport.(*http.Transport).Clone()
+tr.DialContext = (&amp;net.Dialer{
+    Timeout:   5 * time.Second,
+    KeepAlive: 30 * time.Second,
+}).DialContext
+tr.TLSHandshakeTimeout = 5 * time.Second
+tr.ResponseHeaderTimeout = 10 * time.Second
+tr.MaxIdleConnsPerHost = 32
+
+client := &amp;http.Client{
+    Transport: tr,
+    Timeout:   20 * time.Second,
+}</code></pre>
+      <p>
+        Also remember to drain and close <code>resp.Body</code> even on non-200 responses, otherwise
+        the underlying keep-alive connection will not be returned to the pool.
+      </p>
+    </article>
+
+    <div class="back-nav">
+      <a href="/notes/systemd-timers.html">&larr; prev: systemd timers</a>
+      <a href="/notes/linux-io-triage.html">next: Linux disk I/O triage &rarr;</a>
+    </div>
+  </main>
+
+  <footer class="container">
+    <div>&copy; <span data-site="year">2026</span> <code data-site="footer-owner">example.com</code> · <span data-site="footer-note">Personal Engineering Lab</span></div>
+    <div><a href="/notes/">./notes</a> · <a href="/tools.html">./tools</a></div>
+  </footer>
+  <script src="/site.config.js"></script>
+  <script src="/site.js"></script>
+</body>
+</html>

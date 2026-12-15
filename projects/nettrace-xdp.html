@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a10" />
+  <title>nettrace-xdp — dev::lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-title-prefix="nettrace-xdp">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <span class="brand-icon">&gt;_</span>
+        <span><span data-site="brand-name">dev</span><span class="sep">::</span><span class="accent" data-site="brand-tag">lab</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#experiments" class="active">./projects</a>
+        <a href="/notes/">./notes</a>
+        <a href="/tools.html">./tools</a>
+        <a href="/#stack">./stack</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <div class="page-head">
+      <div class="breadcrumb"><a href="/">~</a> / <a href="/#experiments">projects</a> / nettrace-xdp</div>
+      <h1 class="page-title">nettrace-xdp</h1>
+      <div class="meta-line">
+        <span class="badge green">eBPF / C</span>
+        <span>v0.9.1</span>
+        <span>·</span>
+        <span>linux · xdp · ebpf</span>
+      </div>
+    </div>
+
+    <article class="prose">
+      <h2>Overview</h2>
+      <p>
+        <code>nettrace-xdp</code> attaches CO-RE eBPF programs to tracepoints and socket hooks to collect
+        low-overhead TCP RTT histograms, retransmission bursts, and softirq scheduling delays in per-CPU maps.
+      </p>
+
+      <h2>What It Measures</h2>
+      <ul>
+        <li><code>tcp:tcp_retransmit_skb</code> counts grouped by remote CIDR and local service port.</li>
+        <li>Log2 microsecond histograms of handshake RTT and socket receive queue residency.</li>
+        <li>Ring-buffer sampling only when latency crosses a configured P99 threshold.</li>
+      </ul>
+
+      <h2>Sample Usage</h2>
+      <pre><code># Attach to eth0 and emit 5-second histogram snapshots
+sudo nettrace-xdp --iface eth0 --interval 5s --port 5432,8080
+
+# Export Prometheus metrics on loopback
+sudo nettrace-xdp --iface eth0 --metrics-addr 127.0.0.1:9108</code></pre>
+
+      <h2>Kernel Requirements</h2>
+      <p>
+        Built with <code>libbpf</code> and BTF CO-RE support; requires Linux 5.15+ with
+        <code>CONFIG_DEBUG_INFO_BTF=y</code> enabled.
+      </p>
+    </article>
+
+    <div class="back-nav">
+      <a href="/projects/raft-kv-lite.html">&larr; prev: raft-kv-lite</a>
+      <a href="/projects/cronmesh.html">next: cronmesh &rarr;</a>
+    </div>
+  </main>
+
+  <footer class="container">
+    <div>&copy; <span data-site="year">2026</span> <code data-site="footer-owner">example.com</code> · <span data-site="footer-note">Personal Engineering Lab</span></div>
+    <div><a href="/notes/">./notes</a> · <a href="/tools.html">./tools</a></div>
+  </footer>
+  <script src="/site.config.js"></script>
+  <script src="/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Personal engineering sandbox — systems experiments, Linux notes, and browser developer utilities." />
+  <meta name="theme-color" content="#070a10" />
+  <title>dev::lab — Systems &amp; Engineering Sandbox</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-title-mode="home">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <span class="brand-icon">&gt;_</span>
+        <span><span data-site="brand-name">dev</span><span class="sep">::</span><span class="accent" data-site="brand-tag">lab</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#experiments">./projects</a>
+        <a href="/notes/">./notes</a>
+        <a href="/tools.html">./tools</a>
+        <a href="#stack">./stack</a>
+      </nav>
+      <div class="status-pill" title="Current UTC time">
+        <span class="pulse-dot"></span>
+        <span id="utcClock">UTC --:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">
+          <span data-site="eyebrow">SANDBOX // LAB.EXAMPLE.COM</span>
+        </div>
+        <h1>
+          Building resilient <span class="gradient-text">systems, kernels &amp; dev tools</span>.
+        </h1>
+        <p class="hero-desc">
+          Personal engineering sandbox for storage prototypes, Linux debugging notes,
+          observability experiments, and lightweight browser utilities.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#experiments">Explore Projects</a>
+          <a class="btn btn-ghost" href="/tools.html">./tools</a>
+          <button class="btn btn-ghost" type="button" onclick="runCmd('help')">$ help</button>
+        </div>
+        <div class="metrics-strip">
+          <div class="metric-item">
+            <span class="label">Focus</span>
+            <span class="val">Systems &amp; Distributed Infra</span>
+          </div>
+          <div class="metric-item">
+            <span class="label">Workspace</span>
+            <span class="val">3 Projects · 4 Notes</span>
+          </div>
+          <div class="metric-item">
+            <span class="label">Utilities</span>
+            <span class="val">Client-Side Dev Tools</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="terminal" role="region" aria-label="Interactive terminal">
+        <div class="term-bar">
+          <div class="term-dots">
+            <span class="dot r"></span>
+            <span class="dot y"></span>
+            <span class="dot g"></span>
+          </div>
+          <div class="term-title" data-site="term-title">zsh — dev@lab:~</div>
+          <div class="term-title">tty0</div>
+        </div>
+        <div class="term-body" id="termBody"></div>
+        <div class="term-input-row">
+          <span class="prompt" data-site="term-prompt">guest@lab:~$</span>
+          <input id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="type 'help' or 'ls' and press Enter..." aria-label="Terminal command input" />
+        </div>
+        <div class="quick-cmds">
+          <button class="chip" type="button" onclick="runCmd('ls')">ls</button>
+          <button class="chip" type="button" onclick="runCmd('projects')">projects</button>
+          <button class="chip" type="button" onclick="runCmd('notes')">notes</button>
+          <button class="chip" type="button" onclick="runCmd('tools')">tools</button>
+          <button class="chip" type="button" onclick="runCmd('neofetch')">neofetch</button>
+          <button class="chip" type="button" onclick="runCmd('clear')">clear</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="experiments">
+      <div class="section-head">
+        <h2 class="section-title"><span class="hash">#</span> Active Experiments</h2>
+        <span class="section-sub">ls -la ~/projects</span>
+      </div>
+      <div class="grid-3">
+        <a class="card" href="/projects/raft-kv-lite.html">
+          <div class="card-top">
+            <span class="badge">RUST</span>
+            <span class="c-dim">v0.4.2</span>
+          </div>
+          <h3>raft-kv-lite</h3>
+          <p>
+            Minimal Raft consensus key-value engine with WAL compaction, snapshot streaming,
+            and deterministic fault injection tests.
+          </p>
+          <div class="card-foot">
+            <div class="tags">
+              <span class="tag">consensus</span>
+              <span class="tag">storage</span>
+              <span class="tag">tokio</span>
+            </div>
+            <span class="card-arrow">read &rarr;</span>
+          </div>
+        </a>
+
+        <a class="card" href="/projects/nettrace-xdp.html">
+          <div class="card-top">
+            <span class="badge green">eBPF / C</span>
+            <span class="c-dim">v0.9.1</span>
+          </div>
+          <h3>nettrace-xdp</h3>
+          <p>
+            Zero-copy XDP and kprobe latency histogram collector for diagnosing TCP retransmits,
+            socket queue pressure, and tail latency spikes.
+          </p>
+          <div class="card-foot">
+            <div class="tags">
+              <span class="tag">linux</span>
+              <span class="tag">xdp</span>
+              <span class="tag">ebpf</span>
+            </div>
+            <span class="card-arrow">read &rarr;</span>
+          </div>
+        </a>
+
+        <a class="card" href="/projects/cronmesh.html">
+          <div class="card-top">
+            <span class="badge violet">GO</span>
+            <span class="c-dim">v1.2.0</span>
+          </div>
+          <h3>cronmesh</h3>
+          <p>
+            Lightweight distributed job scheduler with lease-based leader election, idempotent
+            retry queues, and Prometheus metrics export.
+          </p>
+          <div class="card-foot">
+            <div class="tags">
+              <span class="tag">golang</span>
+              <span class="tag">scheduler</span>
+              <span class="tag">grpc</span>
+            </div>
+            <span class="card-arrow">read &rarr;</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section id="notes">
+      <div class="section-head">
+        <h2 class="section-title"><span class="hash">#</span> Field Notes</h2>
+        <a class="section-sub" href="/notes/">all notes &rarr;</a>
+      </div>
+      <div class="card card-static" style="padding: 6px 0;">
+        <a class="note-row" href="/notes/postgres-indexes.html">
+          <span class="note-title">Notes on PostgreSQL partial and covering indexes</span>
+          <span class="note-meta">2026-11-18 · postgresql</span>
+        </a>
+        <a class="note-row" href="/notes/systemd-timers.html">
+          <span class="note-title">Replacing cron jobs with systemd timers</span>
+          <span class="note-meta">2026-10-04 · linux</span>
+        </a>
+        <a class="note-row" href="/notes/go-http-timeouts.html">
+          <span class="note-title">A quick checklist for Go net/http timeouts</span>
+          <span class="note-meta">2026-08-22 · golang</span>
+        </a>
+        <a class="note-row" href="/notes/linux-io-triage.html">
+          <span class="note-title">Quick Linux disk I/O triage commands</span>
+          <span class="note-meta">2026-07-09 · linux</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="section-head">
+        <h2 class="section-title"><span class="hash">#</span> Core Toolchain</h2>
+        <span class="section-sub">env | grep TOOLCHAIN</span>
+      </div>
+      <div class="stack-grid">
+        <span class="stack-pill"><i></i>Go</span>
+        <span class="stack-pill"><i></i>Rust</span>
+        <span class="stack-pill"><i></i>C / C++</span>
+        <span class="stack-pill g"><i></i>Linux Kernel</span>
+        <span class="stack-pill g"><i></i>eBPF / XDP</span>
+        <span class="stack-pill g"><i></i>systemd</span>
+        <span class="stack-pill v"><i></i>Docker</span>
+        <span class="stack-pill v"><i></i>PostgreSQL</span>
+        <span class="stack-pill a"><i></i>Prometheus</span>
+        <span class="stack-pill a"><i></i>Python</span>
+        <span class="stack-pill a"><i></i>Git / CI</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div>&copy; <span data-site="year">2026</span> <code data-site="footer-owner">example.com</code> · <span data-site="footer-note">Personal Engineering Lab</span></div>
+    <div>
+      <a href="/notes/">./notes</a> · <a href="/tools.html">./tools</a>
+    </div>
+  </footer>
+
+  <script src="/site.config.js"></script>
+  <script src="/site.js"></script>
+  <script>
+    (function () {
+      const SITE = window.SITE || {
+        domain: "lab.example.com",
+        brandTag: "lab",
+        operator: "dev"
+      };
+      const termBody = document.getElementById("termBody");
+      const termInput = document.getElementById("termInput");
+      const utcClock = document.getElementById("utcClock");
+      const history = [];
+      let histIdx = -1;
+
+      function updateClock() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        utcClock.textContent =
+          "UTC " + pad(now.getUTCHours()) + ":" + pad(now.getUTCMinutes()) + ":" + pad(now.getUTCSeconds());
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      function appendLine(html, cls) {
+        const div = document.createElement("div");
+        div.className = "term-line" + (cls ? " " + cls : "");
+        div.innerHTML = html;
+        termBody.appendChild(div);
+        termBody.scrollTop = termBody.scrollHeight;
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[c]);
+      }
+
+      const safeOp = escapeHtml(SITE.operator);
+      const safeTag = escapeHtml(SITE.brandTag);
+      const safeDomain = escapeHtml(SITE.domain);
+
+      const routes = {
+        "notes": "/notes/",
+        "tools": "/tools.html",
+        "raft-kv-lite": "/projects/raft-kv-lite.html",
+        "nettrace-xdp": "/projects/nettrace-xdp.html",
+        "cronmesh": "/projects/cronmesh.html",
+        "postgres-indexes": "/notes/postgres-indexes.html",
+        "systemd-timers": "/notes/systemd-timers.html",
+        "go-http-timeouts": "/notes/go-http-timeouts.html",
+        "linux-io-triage": "/notes/linux-io-triage.html"
+      };
+
+      const commands = {
+        help() {
+          return [
+            '<span class="c-cyan">Available commands:</span>',
+            '  <span class="c-green">ls</span>            — list workspace directories',
+            '  <span class="c-green">projects</span>      — inspect active projects',
+            '  <span class="c-green">notes</span>         — list field notes',
+            '  <span class="c-green">tools</span>         — show browser dev utilities',
+            '  <span class="c-green">open &lt;name&gt;</span>   — jump to a project, note, or tools',
+            '  <span class="c-green">whoami</span>        — operator profile',
+            '  <span class="c-green">stack</span>         — core toolchain',
+            '  <span class="c-green">neofetch</span>      — workspace summary',
+            '  <span class="c-green">date</span>          — current UTC timestamp',
+            '  <span class="c-green">clear</span>         — clear terminal buffer'
+          ].join("\n");
+        },
+        ls() {
+          return [
+            '<span class="c-cyan">projects/</span>   <a href="/notes/">notes/</a>   <a href="/tools.html">tools.html</a>',
+            '<span class="c-dim">hint: run "projects", "notes", or "open tools"</span>'
+          ].join("\n");
+        },
+        whoami() {
+          return '<span class="c-green">' + safeOp + '</span> — systems engineer interested in Linux internals, databases &amp; distributed infra.';
+        },
+        projects() {
+          return [
+            '<span class="c-cyan">~/projects</span>',
+            '  ├── <a href="/projects/raft-kv-lite.html">raft-kv-lite</a>   [Rust]   Consensus KV store + WAL compaction',
+            '  ├── <a href="/projects/nettrace-xdp.html">nettrace-xdp</a>   [eBPF]   Zero-copy TCP latency profiler',
+            '  └── <a href="/projects/cronmesh.html">cronmesh</a>       [Go]     Distributed lease-based scheduler'
+          ].join("\n");
+        },
+        notes() {
+          return [
+            '<span class="c-cyan">~/notes</span>',
+            '  ├── <a href="/notes/postgres-indexes.html">postgres-indexes</a>   (2026-11-18) Partial &amp; covering indexes',
+            '  ├── <a href="/notes/systemd-timers.html">systemd-timers</a>     (2026-10-04) Replacing cron with timers',
+            '  ├── <a href="/notes/go-http-timeouts.html">go-http-timeouts</a>   (2026-08-22) net/http timeout checklist',
+            '  └── <a href="/notes/linux-io-triage.html">linux-io-triage</a>    (2026-07-09) Disk I/O triage commands'
+          ].join("\n");
+        },
+        tools() {
+          return [
+            '<span class="c-cyan">~/tools</span> -> <a href="/tools.html">/tools.html</a>',
+            '  • Unix Timestamp Converter',
+            '  • JSON Formatter / Minifier',
+            '  • Base64 &amp; URL Codec'
+          ].join("\n");
+        },
+        stack() {
+          return 'Languages : Go, Rust, C/C++, Python\nInfra     : Linux, eBPF, systemd, Docker, PostgreSQL, Prometheus';
+        },
+        date() {
+          return new Date().toUTCString();
+        },
+        neofetch() {
+          return [
+            '<span class="c-cyan">  ___  ___  ___</span>   <span class="c-green">' + safeOp + '</span>@<span class="c-cyan">' + safeDomain + '</span>',
+            '<span class="c-cyan"> / __|/ _ \\| _ \\</span>  -----------------------------',
+            '<span class="c-cyan"> \\__ \\ (_) |   /</span>  <span class="c-violet">Role</span>   : Systems &amp; Infra Sandbox',
+            '<span class="c-cyan"> |___/\\___/|_|_\\</span>  <span class="c-violet">Langs</span>  : Go, Rust, C, Python',
+            '                  <span class="c-violet">Items</span>  : 3 projects, 4 notes, 3 tools',
+            '                  <span class="c-violet">Status</span> : <span class="c-green">online</span>'
+          ].join("\n");
+        }
+      };
+
+      window.runCmd = function (raw) {
+        const cmd = raw.trim();
+        if (!cmd) return;
+        history.push(cmd);
+        histIdx = history.length;
+
+        appendLine('<span class="c-green">guest@' + safeTag + ':~$</span> ' + escapeHtml(cmd));
+
+        const lower = cmd.toLowerCase();
+        if (lower === "clear") {
+          termBody.innerHTML = "";
+          return;
+        }
+        if (lower.startsWith("open ")) {
+          const target = lower.slice(5).trim().replace(/\.html$/, "").replace(/^\/?(projects|notes)\//, "");
+          if (routes[target]) {
+            appendLine('<span class="c-cyan">opening</span> ' + routes[target] + ' ...');
+            window.location.href = routes[target];
+          } else {
+            appendLine('<span class="c-amber">open: target not found:</span> ' + escapeHtml(target) + ' <span class="c-dim">(try "projects", "notes", or "tools")</span>');
+          }
+          return;
+        }
+
+        const fn = commands[lower];
+        if (fn) {
+          appendLine(fn(), "c-muted");
+        } else {
+          appendLine(
+            '<span class="c-amber">zsh: command not found:</span> ' + escapeHtml(cmd) + '  <span class="c-dim">(try "help")</span>'
+          );
+        }
+      };
+
+      termInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const val = termInput.value;
+          termInput.value = "";
+          window.runCmd(val);
+        } else if (e.key === "ArrowUp") {
+          if (histIdx > 0) {
+            histIdx--;
+            termInput.value = history[histIdx];
+          }
+          e.preventDefault();
+        } else if (e.key === "ArrowDown") {
+          if (histIdx < history.length - 1) {
+            histIdx++;
+            termInput.value = history[histIdx];
+          } else {
+            histIdx = history.length;
+            termInput.value = "";
+          }
+          e.preventDefault();
+        }
+      });
+
+      window.runCmd("neofetch");
+      appendLine('<span class="c-dim">Type "help", "ls", or click a command chip below.</span>');
+    })();
+  </script>
+</body>
+</html>
