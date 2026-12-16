@@ -86,6 +86,7 @@
           <button class="chip" type="button" onclick="runCmd('projects')">projects</button>
           <button class="chip" type="button" onclick="runCmd('notes')">notes</button>
           <button class="chip" type="button" onclick="runCmd('tools')">tools</button>
+          <button class="chip" type="button" onclick="runCmd('theme')">theme</button>
           <button class="chip" type="button" onclick="runCmd('neofetch')">neofetch</button>
           <button class="chip" type="button" onclick="runCmd('clear')">clear</button>
         </div>
@@ -281,6 +282,7 @@
               row('<span class="c-green">notes</span>', 'list field notes') +
               row('<span class="c-green">tools</span>', 'show browser dev utilities') +
               row('<span class="c-green">open &lt;name&gt;</span>', 'jump to a project, note, or tools') +
+              row('<span class="c-green">theme [name]</span>', 'list or switch gradient theme presets') +
               row('<span class="c-green">whoami</span>', 'operator profile') +
               row('<span class="c-green">stack</span>', 'core toolchain') +
               row('<span class="c-green">neofetch</span>', 'workspace summary') +
@@ -341,6 +343,19 @@
             '</div>'
           );
         },
+        theme() {
+          const themes = SITE.themes || {};
+          const rows = Object.keys(themes).map((key) => {
+            const active = key === SITE.theme ? ' <span class="c-green">*</span>' : '';
+            const trigger = '<a href="#" onclick="runCmd(\'theme ' + key + '\'); return false;">' + key + '</a>';
+            return row(trigger + active, escapeHtml(themes[key].label));
+          }).join("");
+          return (
+            '<div class="c-cyan">Theme presets (current: ' + escapeHtml(SITE.theme || 'cyber') + '):</div>' +
+            '<div class="term-table">' + rows + '</div>' +
+            '<div class="c-dim">usage: "theme aurora" or "theme reset"</div>'
+          );
+        },
         date() {
           return new Date().toUTCString();
         },
@@ -354,6 +369,7 @@
                 '<div class="nf-row"><span class="nf-key">Role</span><span>Systems &amp; Infra Sandbox</span></div>' +
                 '<div class="nf-row"><span class="nf-key">Langs</span><span>Go, Rust, C, Python</span></div>' +
                 '<div class="nf-row"><span class="nf-key">Items</span><span>3 projects, 4 notes, 3 tools</span></div>' +
+                '<div class="nf-row"><span class="nf-key">Theme</span><span class="c-cyan">' + escapeHtml(SITE.theme || 'cyber') + '</span></div>' +
                 '<div class="nf-row"><span class="nf-key">Status</span><span class="c-green">online</span></div>' +
               '</div>' +
             '</div>'
@@ -372,6 +388,16 @@
         const lower = cmd.toLowerCase();
         if (lower === "clear") {
           termBody.innerHTML = "";
+          return;
+        }
+        if (lower.startsWith("theme ")) {
+          const target = lower.slice(6).trim();
+          const applied = SITE.setTheme ? SITE.setTheme(target) : null;
+          if (applied) {
+            appendLine('<span class="c-green">theme switched to</span> <span class="c-cyan">' + escapeHtml(applied) + '</span>');
+          } else {
+            appendLine('<span class="c-amber">theme: unknown preset:</span> ' + escapeHtml(target) + ' <span class="c-dim">(run "theme" to list presets)</span>');
+          }
           return;
         }
         if (lower.startsWith("open ")) {

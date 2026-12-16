@@ -1,6 +1,18 @@
 (function () {
+  const THEME_PRESETS = {
+    cyber: { bg: "#070a10", label: "Cyan -> Emerald (violet glow)" },
+    aurora: { bg: "#090714", label: "Violet -> Sky (pink glow)" },
+    sunset: { bg: "#0d080d", label: "Orange -> Rose (orchid glow)" },
+    ocean: { bg: "#060b14", label: "Sky -> Blue (teal glow)" },
+    matrix: { bg: "#050c08", label: "Green -> Mint (lime glow)" },
+    crimson: { bg: "#0d070a", label: "Rose -> Amber (fuchsia glow)" }
+  };
+
+  const STORAGE_KEY = "site_theme_override";
+
   const cfg = Object.assign(
     {
+      theme: "cyber",
       domain: "auto",
       fallbackDomain: "lab.example.com",
       brandName: "auto",
@@ -12,6 +24,62 @@
     },
     window.SITE_CONFIG || {}
   );
+
+  function normalizeTheme(name) {
+    const key = String(name || "").trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(THEME_PRESETS, key) ? key : "cyber";
+  }
+
+  const configuredTheme = normalizeTheme(cfg.theme);
+
+  function getInitialTheme() {
+    try {
+      const raw = window.localStorage && window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.from === configuredTheme && THEME_PRESETS[parsed.value]) {
+          return parsed.value;
+        }
+      }
+    } catch (_) {
+      // Ignore storage errors in restricted contexts
+    }
+    return configuredTheme;
+  }
+
+  function applyTheme(name, persist) {
+    const chosen = normalizeTheme(name);
+    if (chosen === "cyber") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", chosen);
+    }
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && THEME_PRESETS[chosen]) {
+      meta.setAttribute("content", THEME_PRESETS[chosen].bg);
+    }
+
+    if (persist) {
+      try {
+        if (chosen === configuredTheme) {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } else {
+          window.localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ from: configuredTheme, value: chosen })
+          );
+        }
+      } catch (_) {
+        // Ignore storage errors
+      }
+    }
+
+    if (window.SITE) {
+      window.SITE.theme = chosen;
+    }
+    return chosen;
+  }
 
   function isIpOrLocal(host) {
     if (!host) return true;
@@ -57,8 +125,22 @@
   const footerOwner = cfg.footerOwner && cfg.footerOwner !== "auto" ? cfg.footerOwner : derivedRootDomain;
   const eyebrowPrefix = cfg.eyebrowPrefix || "SANDBOX";
   const year = String(new Date().getUTCFullYear());
+  const activeTheme = applyTheme(getInitialTheme(), false);
 
   const SITE = {
+    theme: activeTheme,
+    defaultTheme: configuredTheme,
+    themes: THEME_PRESETS,
+    setTheme: function (name) {
+      if (String(name || "").trim().toLowerCase() === "reset") {
+        return applyTheme(configuredTheme, true);
+      }
+      const key = String(name || "").trim().toLowerCase();
+      if (!Object.prototype.hasOwnProperty.call(THEME_PRESETS, key)) {
+        return null;
+      }
+      return applyTheme(key, true);
+    },
     domain: domain,
     rootDomain: derivedRootDomain,
     brandName: brandName,

@@ -7,16 +7,20 @@ A lightweight, zero-dependency static engineering sandbox site with a dark geek 
 ## Features
 
 - **Pure Static**: Plain HTML, CSS, and vanilla JavaScript — no build step, no bundler, no external CDN dependencies.
-- **Interactive Terminal**: Built-in command prompt supporting `help`, `ls`, `projects`, `notes`, `tools`, `open <target>`, `whoami`, `stack`, `neofetch`, `date`, and `clear`.
+- **Interactive Terminal**: Built-in command prompt supporting `help`, `ls`, `projects`, `notes`, `tools`, `open <target>`, `theme [preset]`, `whoami`, `stack`, `neofetch`, `date`, and `clear`.
+- **Gradient Theme Presets**: 6 built-in multi-stop dark gradient themes (`cyber`, `aurora`, `sunset`, `ocean`, `matrix`, `crimson`), configurable in `site.config.js` or previewed live via `theme <preset>` in the terminal.
 - **Configurable Domain & Branding**: Automatically adapts brand name, subdomain tag (not limited to `lab`), terminal prompt, eyebrow badge, 404 page, and footer copyright from `window.location.hostname`, or via a single config file (`site.config.js`).
 - **Browser Dev Utilities**: Client-side Unix timestamp converter, JSON formatter/minifier, and Base64/URL codec (`/tools.html`).
 
 ## Configuration
 
-Edit [`site.config.js`](./site.config.js) to customize domain and branding when deploying to another server or subdomain:
+Edit [`site.config.js`](./site.config.js) to customize the gradient color preset, domain, and branding when deploying to another server or subdomain:
 
 ```js
 window.SITE_CONFIG = {
+  // Gradient theme preset: "cyber" | "aurora" | "sunset" | "ocean" | "matrix" | "crimson"
+  theme: "cyber",
+
   // Set to "auto" to derive from window.location.hostname, or specify e.g. "dev.example.com"
   domain: "auto",
   fallbackDomain: "lab.example.com",
@@ -31,6 +35,19 @@ window.SITE_CONFIG = {
   footerNote: "Personal Engineering Lab"
 };
 ```
+
+### Theme Presets
+
+| Preset | Gradient & Glow Style |
+| --- | --- |
+| `cyber` | Cyan → Emerald with violet ambient glow (default) |
+| `aurora` | Violet → Sky blue with pink ambient glow |
+| `sunset` | Amber orange → Coral rose with orchid ambient glow |
+| `ocean` | Sky → Electric blue with teal ambient glow |
+| `matrix` | Neon green → Mint teal with lime ambient glow |
+| `crimson` | Neon rose → Amber gold with fuchsia ambient glow |
+
+You can also preview presets interactively from the homepage terminal using `theme`, `theme aurora`, or `theme reset`.
 
 In `"auto"` mode, deploying to `dev.example.com` automatically renders `example::dev`, `SANDBOX // DEV.EXAMPLE.COM`, and `guest@dev:~$` without modifying any HTML files.
 
